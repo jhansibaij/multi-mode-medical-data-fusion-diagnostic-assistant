@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Data Fusion Diagnostic Assistant</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .patient-info {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .data-section {
+            margin-bottom: 30px;
+        }
+        
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .data-item {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .data-label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .data-value {
+            color: var(--primary);
+        }
+        
+        .diagnosis-list {
+            list-style-type: none;
+        }
+        
+        .diagnosis-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .diagnosis-item.high-confidence {
+            border-left-color: var(--success);
+        }
+        
+        .diagnosis-item.medium-confidence {
+            border-left-color: var(--warning);
+        }
+        
+        .diagnosis-item.low-confidence {
+            border-left-color: var(--danger);
+        }
+        
+        .diagnosis-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .confidence-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        .anomaly-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            background-color: #fff3f3;
+            border-left: 4px solid var(--danger);
+        }
+        
+        .anomaly-severity {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .severity-high {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .severity-medium {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .severity-low {
+            background-color: var(--gray);
+            color: white;
+        }
+        
+        .tab-container {
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--secondary);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-complete {
+            background-color: var(--success);
+        }
+        
+        .status-processing {
+            background-color: var(--warning);
+        }
+        
+        .status-error {
+            background-color: var(--danger);
+        }
+        
+        .extracted-entities {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+        }
+        
+        .entity-card {
+            background-color: #f0f7ff;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #d0e3ff;
+        }
+        
+        .entity-type {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-transform: uppercase;
+        }
+        
+        .entity-value {
+            font-weight: 600;
+            margin: 5px 0;
+        }
+        
+        .entity-source {
+            font-size: 0.8rem;
+            color: var(--secondary);
+        }
+        
+        .prognosis-meter {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .prognosis-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .prognosis-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--secondary);
+            background-color: #f8f9fa;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .processing-indicator {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--secondary);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>Multi-Modal Medical Data Fusion Diagnostic Assistant</h1>
+                <div class="patient-info">
+                    <div class="patient-details">
+                        <div>
+                            <strong>Patient ID:</strong> <span id="patient-id">P-73842</span>
+                        </div>
+                        <div>
+                            <strong>Name:</strong> <span id="patient-name">John Smith</span>
+                        </div>
+                        <div>
+                            <strong>Age:</strong> <span id="patient-age">58</span>
+                        </div>
+                        <div>
+                            <strong>Gender:</strong> <span id="patient-gender">Male</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Data Sources Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Data Sources & Processing Status</h2>
+                        <button class="btn btn-primary" id="upload-data-btn">Upload New Data</button>
+                    </div>
+                    
+                    <div class="data-section">
+                        <h3>Data Processing Status</h3>
+                        <div class="data-grid">
+                            <div class="data-item">
+                                <div class="data-label">MRI Images</div>
+                                <div class="data-value">
+                                    <span class="status-indicator status-complete"></span>
+                                    Processed
+                                </div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">Genomic Report</div>
+                                <div class="data-value">
+                                    <span class="status-indicator status-complete"></span>
+                                    Processed
+                                </div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">Pathology Notes</div>
+                                <div class="data-value">
+                                    <span class="status-indicator status-complete"></span>
+                                    Processed
+                                </div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">Lab Results</div>
+                                <div class="data-value">
+                                    <span class="status-indicator status-complete"></span>
+                                    Processed
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-section">
+                        <h3>Extracted Medical Entities</h3>
+                        <div class="extracted-entities">
+                            <div class="entity-card">
+                                <div class="entity-type">Tumor Size</div>
+                                <div class="entity-value">3.2 cm</div>
+                                <div class="entity-source">MRI Report</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Lymph Node Involvement</div>
+                                <div class="entity-value">4/12 positive</div>
+                                <div class="entity-source">Pathology</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Genetic Mutation</div>
+                                <div class="entity-value">EGFR positive</div>
+                                <div class="entity-source">Genomic Report</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Tumor Grade</div>
+                                <div class="entity-value">G3</div>
+                                <div class="entity-source">Pathology</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Biomarker</div>
+                                <div class="entity-value">PD-L1 60%</div>
+                                <div class="entity-source">Lab Results</div>
+                            </div>
+                            <div class="entity-card">
+                                <div class="entity-type">Metastasis</div>
+                                <div class="entity-value">Lung, Bone</div>
+                                <div class="entity-source">MRI Report</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Anomaly Detection Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Cross-Modal Anomaly Detection</h2>
+                    </div>
+                    
+                    <div id="anomalies-list">
+                        <div class="anomaly-item">
+                            <span class="anomaly-severity severity-high">High</span>
+                            <strong>Inconsistent Growth Pattern:</strong> Pathology describes aggressive tumor (Ki-67: 40%) but genomic profile suggests indolent subtype.
+                        </div>
+                        <div class="anomaly-item">
+                            <span class="anomaly-severity severity-medium">Medium</span>
+                            <strong>Biomarker Mismatch:</strong> High PD-L1 expression (60%) but low TMB (5 mut/Mb) in genomic report.
+                        </div>
+                        <div class="anomaly-item">
+                            <span class="anomaly-severity severity-low">Low</span>
+                            <strong>Lab Value Discrepancy:</strong> Elevated LDH but normal inflammatory markers.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column -->
+            <div>
+                <!-- Differential Diagnosis Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Differential Diagnoses</h2>
+                    </div>
+                    
+                    <ul class="diagnosis-list" id="diagnosis-list">
+                        <li class="diagnosis-item high-confidence">
+                            <div class="diagnosis-name">Non-Small Cell Lung Cancer (Adenocarcinoma)</div>
+                            <div class="diagnosis-confidence">87% confidence</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 87%; background-color: var(--success);"></div>
+                            </div>
+                            <div class="diagnosis-evidence">
+                                <strong>Supporting Evidence:</strong> EGFR mutation, lung primary, adenocarcinoma histology
+                            </div>
+                        </li>
+                        <li class="diagnosis-item medium-confidence">
+                            <div class="diagnosis-name">Metastatic Pulmonary Adenocarcinoma</div>
+                            <div class="diagnosis-confidence">72% confidence</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 72%; background-color: var(--warning);"></div>
+                            </div>
+                            <div class="diagnosis-evidence">
+                                <strong>Supporting Evidence:</strong> Bone metastases, lung primary, compatible histology
+                            </div>
+                        </li>
+                        <li class="diagnosis-item low-confidence">
+                            <div class="diagnosis-name">Primary Lung Sarcoma</div>
+                            <div class="diagnosis-confidence">35% confidence</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 35%; background-color: var(--danger);"></div>
+                            </div>
+                            <div class="diagnosis-evidence">
+                                <strong>Supporting Evidence:</strong> Large tumor size, but inconsistent with molecular profile
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Prognosis & Recommendations Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Prognosis & Treatment Recommendations</h2>
+                    </div>
+                    
+                    <div class="data-section">
+                        <h3>Estimated Prognosis</h3>
+                        <div class="prognosis-meter">
+                            <div class="prognosis-fill" id="prognosis-fill" style="width: 65%; background-color: var(--warning);"></div>
+                        </div>
+                        <div class="prognosis-labels">
+                            <span>Poor</span>
+                            <span>Guarded</span>
+                            <span>Fair</span>
+                            <span>Good</span>
+                            <span>Excellent</span>
+                        </div>
+                        <div class="data-value" style="text-align: center; margin-top: 10px;">
+                            65% 1-year survival probability
+                        </div>
+                    </div>
+                    
+                    <div class="data-section">
+                        <h3>Recommended Treatment Options</h3>
+                        <div class="data-grid">
+                            <div class="data-item">
+                                <div class="data-label">First Line</div>
+                                <div class="data-value">Osimertinib (EGFR TKI)</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">Alternative</div>
+                                <div class="data-value">Platinum-based chemotherapy + Immunotherapy</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">Clinical Trial</div>
+                                <div class="data-value">EGFR-C797S mutation targeted therapy</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Data Upload Modal -->
+        <div class="modal" id="upload-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Upload Medical Data</h2>
+                    <button class="close-modal">&times;</button>
+                </div>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="mri">MRI Images</div>
+                        <div class="tab" data-tab="genomics">Genomic Data</div>
+                        <div class="tab" data-tab="pathology">Pathology Reports</div>
+                        <div class="tab" data-tab="labs">Lab Results</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="mri-tab">
+                        <p>Upload MRI scans in DICOM format</p>
+                        <div class="upload-area" id="mri-upload">
+                            <p>Drag & drop MRI files here or click to browse</p>
+                            <input type="file" class="file-input" id="mri-files" accept=".dcm,.dicom" multiple>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="genomics-tab">
+                        <p>Upload genomic sequencing reports</p>
+                        <div class="upload-area" id="genomics-upload">
+                            <p>Drag & drop genomic files here or click to browse</p>
+                            <input type="file" class="file-input" id="genomics-files" accept=".vcf,.txt,.csv" multiple>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="pathology-tab">
+                        <p>Upload pathology notes and reports</p>
+                        <div class="upload-area" id="pathology-upload">
+                            <p>Drag & drop pathology files here or click to browse</p>
+                            <input type="file" class="file-input" id="pathology-files" accept=".pdf,.txt,.doc,.docx" multiple>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="labs-tab">
+                        <p>Upload laboratory results</p>
+                        <div class="upload-area" id="labs-upload">
+                            <p>Drag & drop lab result files here or click to browse</p>
+                            <input type="file" class="file-input" id="labs-files" accept=".csv,.xlsx,.pdf,.txt" multiple>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="processing-indicator" id="processing-indicator" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>Processing uploaded data...</span>
+                </div>
+                
+                <button class="btn btn-primary" id="process-data-btn" style="width: 100%;">Process Data</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Medical Data Fusion Diagnostic Assistant v1.0 | For clinical use only</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab functionality
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs and contents
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Modal functionality
+            const uploadModal = document.getElementById('upload-modal');
+            const uploadBtn = document.getElementById('upload-data-btn');
+            const closeModal = document.querySelector('.close-modal');
+            const processDataBtn = document.getElementById('process-data-btn');
+            const processingIndicator = document.getElementById('processing-indicator');
+            
+            uploadBtn.addEventListener('click', function() {
+                uploadModal.style.display = 'flex';
+            });
+            
+            closeModal.addEventListener('click', function() {
+                uploadModal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target === uploadModal) {
+                    uploadModal.style.display = 'none';
+                }
+            });
+            
+            // File upload functionality
+            const uploadAreas = document.querySelectorAll('.upload-area');
+            uploadAreas.forEach(area => {
+                area.addEventListener('click', function() {
+                    const fileInput = this.querySelector('.file-input');
+                    fileInput.click();
+                });
+                
+                area.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--secondary)';
+                    this.style.backgroundColor = '#f0f7ff';
+                });
+                
+                area.addEventListener('dragleave', function() {
+                    this.style.borderColor = '#ccc';
+                    this.style.backgroundColor = '';
+                });
+                
+                area.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = '#ccc';
+                    this.style.backgroundColor = '';
+                    
+                    const files = e.dataTransfer.files;
+                    const fileInput = this.querySelector('.file-input');
+                    
+                    // In a real application, you would handle the file upload here
+                    console.log('Files dropped:', files);
+                    
+                    // Update UI to show files were added
+                    this.innerHTML = `<p>${files.length} file(s) selected</p>`;
+                });
+            });
+            
+            // Process data button
+            processDataBtn.addEventListener('click', function() {
+                processingIndicator.style.display = 'flex';
+                
+                // Simulate processing delay
+                setTimeout(function() {
+                    processingIndicator.style.display = 'none';
+                    alert('Data processed successfully! The diagnostic results have been updated.');
+                    uploadModal.style.display = 'none';
+                    
+                    // In a real application, you would update the dashboard with new data
+                    // For demonstration, we'll just reload the page
+                    location.reload();
+                }, 3000);
+            });
+            
+            // Simulate real-time data updates
+            setInterval(function() {
+                // In a real application, this would fetch updated data from the backend
+                // For demonstration, we'll just update some values randomly
+                const prognosisFill = document.getElementById('prognosis-fill');
+                const currentWidth = parseInt(prognosisFill.style.width);
+                const newWidth = Math.min(100, Math.max(10, currentWidth + (Math.random() * 10 - 5)));
+                prognosisFill.style.width = `${newWidth}%`;
+            }, 10000);
+        });
+    </script>
+</body>
+</html>

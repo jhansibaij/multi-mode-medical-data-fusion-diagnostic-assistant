@@ -1,0 +1,24 @@
+﻿RADIOLOGY REPORT
+
+CT CHEST WITH CONTRAST
+
+HISTORY: 58-year-old male with lung mass
+
+FINDINGS:
+Lungs: There is a 3.5 cm spiculated mass in the right upper lobe. 
+Multiple subcentimeter pulmonary nodules are seen in both lungs, 
+suspicious for metastases.
+
+Mediastinum: Multiple enlarged lymph nodes in the right hilar and 
+mediastinal stations, largest measuring 2.1 cm.
+
+Liver: Two hypodense lesions in the right lobe, measuring 1.8 cm 
+and 2.3 cm, suspicious for metastatic disease.
+
+Bones: Several sclerotic lesions in the thoracic spine and ribs, 
+likely metastatic.
+
+IMPRESSION:
+1. Right upper lobe lung mass, highly suspicious for primary lung carcinoma
+2. Findings consistent with pulmonary, hepatic, and osseous metastases
+3. Mediastinal and hilar lymphadenopathy

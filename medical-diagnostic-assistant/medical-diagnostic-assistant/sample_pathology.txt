@@ -1,0 +1,29 @@
+﻿PATHOLOGY REPORT
+
+Patient: John Smith
+Date: 2024-01-15
+
+SPECIMEN: Right upper lobe lung biopsy
+
+DIAGNOSIS: Moderately differentiated adenocarcinoma
+
+TUMOR CHARACTERISTICS:
+- Tumor size: 3.2 cm
+- Histologic grade: G2 (Moderately differentiated)
+- Lymph nodes: 4 out of 12 positive for metastasis
+- Lymphovascular invasion: Present
+- Perineural invasion: Absent
+
+IMMUNOHISTOCHEMISTRY:
+- TTF-1: Positive
+- Napsin A: Positive
+- P40: Negative
+- CK7: Positive
+- CK20: Negative
+
+BIOMARKERS:
+- PD-L1 (22C3): 60% tumor proportion score
+- ALK (D5F3): Negative
+- ROS1: Negative
+
+COMMENT: The morphological and immunohistochemical findings are consistent with primary lung adenocarcinoma.
